@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Database Systems True/False Quiz</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef2f6;--card:#fff;--fg:#14213d;--line:#c5d0dc;--ac:#1d4e89;--ok:#c9efd5;--no:#f9d0d0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1724;--card:#182235;--fg:#e6edf5;--line:#34445e;--ac:#8ab8ee;--ok:#1d5a37;--no:#6e2a30}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:2px solid var(--ac);padding:.75rem 1rem}
+header>div,main{max-width:720px;margin:auto}
+h1{font:600 1.3rem Georgia,serif;margin:0 0 .4rem}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#stat{margin-right:auto}
+progress{width:100%;accent-color:var(--ac)}
+main{padding:1rem;display:grid;gap:1rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;display:grid;gap:.5rem}
+h2{font-size:1rem;margin:0}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:.5rem .75rem;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--ac)}
+button:disabled{cursor:default}
+button.ok{background:var(--ok)}button.no{background:var(--no)}
+[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+p{margin:0}[hidden]{display:none}
+</style></head><body>
+<header><div><h1>Database Systems: True or False</h1>
+<div class="bar"><span id="stat" aria-live="polite"></span>
+<button id="all">Show All</button><button id="miss">Missed Questions Only</button><button id="reset">Reset Quiz</button></div>
+<progress id="prog" max="136" value="0" aria-label="Questions answered"></progress></div></header>
+<main id="quiz"></main>
+<script>
+const quizData=[
+{"n":1,"q":"A database is a collection of unrelated data stored together.","o":["True","False"],"a":1,"e":"A database is a collection of RELATED data."},
+{"n":2,"q":"Data are known facts that can be recorded and have an implicit meaning.","o":["True","False"],"a":0,"e":"This is the standard definition of data."},
+{"n":3,"q":"A mini-world is a software package used to create and maintain a computerized database.","o":["True","False"],"a":1,"e":"A mini-world is the part of the real world about which data is stored in a database; The software package is the DBMS."},
+{"n":4,"q":"A DBMS is a software package/system that facilitates the creation and maintenance of a computerized database.","o":["True","False"],"a":0,"e":"Creating and maintaining databases is exactly the DBMS's job."},
+{"n":5,"q":"A database system is the DBMS software together with the data itself (and sometimes the applications).","o":["True","False"],"a":0,"e":"Software plus stored data makes up the whole system."},
+{"n":6,"q":"A random assortment of data can correctly be referred to as a database.","o":["True","False"],"a":1,"e":"A database is a logically coherent collection of data with some inherent meaning."},
+{"n":7,"q":"A database is designed, built and populated for a specific purpose.","o":["True","False"],"a":0,"e":"It serves an intended group of users and applications."},
+{"n":8,"q":"The mini-world is also called the Universe of Discourse (UoD).","o":["True","False"],"a":0,"e":"Both terms name the slice of reality being modeled."},
+{"n":9,"q":"Changes to the mini-world are reflected in the database.","o":["True","False"],"a":0,"e":"The database must stay an accurate picture of the mini-world."},
+{"n":10,"q":"Data is produced by processing information.","o":["True","False"],"a":1,"e":"Information is produced by processing data."},
+{"n":11,"q":"Information should be accurate, relevant and timely to enable good decision making.","o":["True","False"],"a":0,"e":"Poor-quality information leads to poor decisions."},
+{"n":12,"q":"Raw data has already been processed to reveal its meaning.","o":["True","False"],"a":1,"e":"Raw data has not yet been processed to reveal meaning."},
+{"n":13,"q":"Multimedia databases and GIS are not considered database applications.","o":["True","False"],"a":1,"e":"They are extensions of traditional database applications."},
+{"n":14,"q":"Multimedia databases are one of the extensions of traditional database applications.","o":["True","False"],"a":0,"e":"They extend databases beyond numbers and text."},
+{"n":15,"q":"Geographic Information Systems (GIS) store and analyze maps, weather data and satellite images.","o":["True","False"],"a":0,"e":"GIS manages spatial and environmental data."},
+{"n":16,"q":"Data warehouses are mainly used for real-time transaction processing of airline reservations.","o":["True","False"],"a":1,"e":"Data warehouses support decision making; airline reservation is an OLTP example."},
+{"n":17,"q":"Traditional database applications were mainly numeric and textual databases.","o":["True","False"],"a":0,"e":"Early applications stored mostly numbers and text."},
+{"n":18,"q":"A DBMS is a special-purpose software system designed for one specific application.","o":["True","False"],"a":1,"e":"A DBMS is a general-purpose software system."},
+{"n":19,"q":"A DBMS facilitates the processes of defining, constructing, manipulating and sharing databases.","o":["True","False"],"a":0,"e":"These are the four core processes a DBMS supports."},
+{"n":20,"q":"Defining a database involves specifying data types, structures and constraints.","o":["True","False"],"a":0,"e":"Definition describes the data before it is stored."},
+{"n":21,"q":"The database definition (meta-data) is stored by the DBMS in a database catalog or dictionary.","o":["True","False"],"a":0,"e":"The catalog is where the DBMS keeps meta-data."},
+{"n":22,"q":"Constructing a database means querying specific data in the database.","o":["True","False"],"a":1,"e":"Constructing is the process of storing the data itself on a storage medium controlled by the DBMS; Querying belongs to manipulating."},
+{"n":23,"q":"Manipulating a database includes querying specific data and updating the database.","o":["True","False"],"a":0,"e":"Manipulation covers both retrieval and modification."},
+{"n":24,"q":"Sharing a database means only one user at a time may access it.","o":["True","False"],"a":1,"e":"Sharing allows multiple users and programs to access the database simultaneously."},
+{"n":25,"q":"Protection in a DBMS includes system protection against crashes and security protection against unauthorized access.","o":["True","False"],"a":0,"e":"Protection covers both failures and intruders."},
+{"n":26,"q":"A typical large database has a life cycle of only a few days.","o":["True","False"],"a":1,"e":"A typical large database may have a life cycle of many years, so the DBMS must allow the system to evolve."},
+{"n":27,"q":"Concurrency control in a DBMS controls the interference between concurrent programs.","o":["True","False"],"a":0,"e":"It keeps simultaneous programs from corrupting each other's work."},
+{"n":28,"q":"Integrity enforcement is the DBMS function that prevents data from illegal uses.","o":["True","False"],"a":1,"e":"That describes security enforcement; Integrity enforcement guarantees correctness, validity and consistency."},
+{"n":31,"q":"In traditional file processing, each user defines and implements the files needed for a specific software application.","o":["True","False"],"a":0,"e":"Each application owns and defines its separate files."},
+{"n":32,"q":"In file processing, the structure of data files is stored in a separate DBMS catalog.","o":["True","False"],"a":1,"e":"This is a feature of the database approach; In file processing the structure is embedded in the application programs."},
+{"n":33,"q":"Duplication of data is an advantage of file processing because it saves storage space.","o":["True","False"],"a":1,"e":"Duplication wastes storage space and is a disadvantage of file processing."},
+{"n":34,"q":"File processing provides centralized control of data.","o":["True","False"],"a":1,"e":"File processing has no centralized control of data, which limits data sharing."},
+{"n":35,"q":"File processing shortens development time because programs reuse the same file formats.","o":["True","False"],"a":1,"e":"Development times are lengthy because each program must design its own file formats."},
+{"n":36,"q":"The self-describing nature of a database system means it contains the database plus a complete description of its structure and constraints.","o":["True","False"],"a":0,"e":"The system stores its own description alongside the data."},
+{"n":37,"q":"The DBMS catalog contains the structure of each file, the type and storage format of each data item, and various constraints.","o":["True","False"],"a":0,"e":"The catalog holds this meta-data about every file."},
+{"n":38,"q":"Meta-data is the actual data stored in the primary database.","o":["True","False"],"a":1,"e":"Meta-data is the information in the catalog describing the structure of the database."},
+{"n":39,"q":"NoSQL systems always require meta-data stored in a catalog, exactly like relational systems.","o":["True","False"],"a":1,"e":"Some NoSQL systems do not require meta-data; data is stored as self-describing data (item names and values together)."},
+{"n":40,"q":"Program-data independence means DBMS access programs usually do not need to change when the structure of data files changes.","o":["True","False"],"a":0,"e":"Structure is kept in the catalog, separate from the programs."},
+{"n":41,"q":"In traditional file processing, the structure of data files is embedded in the application programs.","o":["True","False"],"a":0,"e":"Each program declares the file layout itself."},
+{"n":42,"q":"Concurrency control is the characteristic that allows program-data independence.","o":["True","False"],"a":1,"e":"Data abstraction allows program-data and program-operation independence."},
+{"n":43,"q":"Informally, a data model is a type of data abstraction used to provide a conceptual representation of data.","o":["True","False"],"a":0,"e":"It hides storage detail behind understandable concepts."},
+{"n":44,"q":"A DBMS conceptual representation of data includes most of the details of how data is stored.","o":["True","False"],"a":1,"e":"The conceptual representation hides many details of how data is stored and how operations are implemented."},
+{"n":45,"q":"A DBMS supports multiple views of the data, since different users may have different needs.","o":["True","False"],"a":0,"e":"Each user group can see its own perspective of the data."},
+{"n":46,"q":"OLTP stands for On-Line Technical Programming.","o":["True","False"],"a":1,"e":"OLTP stands for On-Line Transaction Processing."},
+{"n":47,"q":"OLTP allows hundreds of concurrent transactions to execute per second.","o":["True","False"],"a":0,"e":"OLTP systems are built for heavy concurrent workloads."},
+{"n":48,"q":"A transaction is an executing program or process that includes one or more database accesses, such as reading or updating records.","o":["True","False"],"a":0,"e":"A transaction is a running unit of database work."},
+{"n":49,"q":"The isolation property ensures that either all database operations in a transaction are executed or none are.","o":["True","False"],"a":1,"e":"That is the atomicity property; Isolation makes each transaction appear to execute separately from the others."},
+{"n":50,"q":"The atomicity property ensures that either all the database operations in a transaction are executed or none are.","o":["True","False"],"a":0,"e":"Atomicity means all or nothing."},
+{"n":51,"q":"Data abstraction refers to the suppression of details of data organization and storage, highlighting the essential features.","o":["True","False"],"a":0,"e":"Abstraction keeps the essentials and hides the rest."},
+{"n":52,"q":"A data model describes only the actual data stored at a particular moment.","o":["True","False"],"a":1,"e":"A data model describes the structure of a database; the actual data at a moment is the database state."},
+{"n":53,"q":"Constraints in a data model specify restrictions on valid data and must be enforced at all times.","o":["True","False"],"a":0,"e":"Constraints keep every database state valid."},
+{"n":54,"q":"Most data models include a set of basic operations for specifying retrievals and updates.","o":["True","False"],"a":0,"e":"A model describes operations as well as structure."},
+{"n":55,"q":"High-level (conceptual) data models provide concepts close to the way many users perceive data.","o":["True","False"],"a":0,"e":"Their concepts match how people think about data."},
+{"n":56,"q":"Low-level (physical) data models are intended mainly for end users.","o":["True","False"],"a":1,"e":"Physical data models are generally meant for computer specialists, not end users."},
+{"n":57,"q":"Conceptual data models use concepts such as record formats and access paths.","o":["True","False"],"a":1,"e":"Those are physical data model concepts; Conceptual models use entities, attributes and relationships."},
+{"n":58,"q":"An entity represents a real-world object or concept, such as an employee or a project.","o":["True","False"],"a":0,"e":"Entities are the things the database describes."},
+{"n":59,"q":"In conceptual data models, an attribute represents an association among two or more entities.","o":["True","False"],"a":1,"e":"That is a relationship; An attribute is a property that describes an entity."},
+{"n":60,"q":"Implementation (representational) data models provide concepts that fall between conceptual and physical models.","o":["True","False"],"a":0,"e":"They balance user understanding with storage organization."},
+{"n":61,"q":"The relational data model is a representational (implementation) data model.","o":["True","False"],"a":0,"e":"Relational is the most widely used representational model."},
+{"n":62,"q":"The network and hierarchical models are legacy representational data models.","o":["True","False"],"a":0,"e":"Both predate the relational model and survive in older systems."},
+{"n":63,"q":"The relational data model is a physical (low-level) data model.","o":["True","False"],"a":1,"e":"It is a representational (implementation) data model."},
+{"n":64,"q":"Physical data models describe information such as record formats, record orderings and access paths.","o":["True","False"],"a":0,"e":"These are low-level storage details."},
+{"n":65,"q":"An access path, such as an index, is a conceptual construct used by end users to describe entities.","o":["True","False"],"a":1,"e":"An access path is a search structure that makes searching efficient; it belongs to physical models."},
+{"n":66,"q":"Physical data models are also called semantic or entity-based data models.","o":["True","False"],"a":1,"e":"Those names describe conceptual (high-level) data models."},
+{"n":67,"q":"A database schema is the actual data in the database at a particular moment.","o":["True","False"],"a":1,"e":"The schema is the description; the actual data at a moment is the database state."},
+{"n":68,"q":"A schema diagram displays the actual instances of records stored in the database.","o":["True","False"],"a":1,"e":"A schema diagram shows the structure of each record type but not the actual instances."},
+{"n":69,"q":"A database state is a snapshot of the actual data stored in a database at a particular moment in time.","o":["True","False"],"a":0,"e":"The state is the data as it stands at that moment."},
+{"n":70,"q":"A database state is also called a database schema.","o":["True","False"],"a":1,"e":"A database state is also called an instance, occurrence or snapshot."},
+{"n":71,"q":"The database schema changes very frequently, while the database state rarely changes.","o":["True","False"],"a":1,"e":"The state (actual data) changes frequently; the schema changes rarely."},
+{"n":72,"q":"A valid state is one that satisfies the structure and constraints of the database.","o":["True","False"],"a":0,"e":"Validity means every schema rule holds."},
+{"n":73,"q":"The goal of the three-schema architecture is to separate user applications from the physical database.","o":["True","False"],"a":0,"e":"This insulates applications from storage changes."},
+{"n":74,"q":"The three levels of the three-schema architecture are internal, physical and logical.","o":["True","False"],"a":1,"e":"They are internal, conceptual and external."},
+{"n":75,"q":"The internal schema describes user views of the database.","o":["True","False"],"a":1,"e":"User views are described by external schemas; The internal schema describes physical storage."},
+{"n":76,"q":"The internal schema typically uses a representational (implementation) data model.","o":["True","False"],"a":1,"e":"The internal schema typically uses a physical data model."},
+{"n":77,"q":"The conceptual schema describes the structure and constraints for the whole database for a community of users.","o":["True","False"],"a":0,"e":"It is the logical description of the entire database."},
+{"n":78,"q":"The external level shows the entire database to every user group.","o":["True","False"],"a":1,"e":"Each external schema describes only the part of the database a user group is interested in and hides the rest."},
+{"n":79,"q":"External schemas are also called internal views.","o":["True","False"],"a":1,"e":"External schemas are also called user views."},
+{"n":80,"q":"Data independence is the capacity to change the schema at one level without changing the schema at the next higher level.","o":["True","False"],"a":0,"e":"It shields higher levels from lower-level changes."},
+{"n":81,"q":"Logical data independence is the capacity to change the conceptual schema without changing external schemas or application programs.","o":["True","False"],"a":0,"e":"Views and programs are insulated from conceptual changes."},
+{"n":82,"q":"Physical data independence is the capacity to change the conceptual schema without changing external schemas.","o":["True","False"],"a":1,"e":"That is logical data independence."},
+{"n":83,"q":"Creating a new index to improve performance is an example of a change covered by physical data independence.","o":["True","False"],"a":0,"e":"An index changes only the internal level."},
+{"n":84,"q":"Adding a new record type to the conceptual schema without changing external schemas is an example of logical data independence.","o":["True","False"],"a":0,"e":"Existing views and programs keep working unchanged."},
+{"n":85,"q":"Logical data independence is easier to achieve than physical data independence.","o":["True","False"],"a":1,"e":"Logical data independence is harder to achieve, because it allows structural and constraint changes without affecting applications."},
+{"n":86,"q":"Logical data independence is the capacity to change the internal schema without changing the conceptual schema.","o":["True","False"],"a":1,"e":"That is physical data independence."},
+{"n":87,"q":"The Data Definition Language (DDL) is used to retrieve and update data.","o":["True","False"],"a":1,"e":"That is the DML; DDL is used to specify schemas."},
+{"n":88,"q":"The Data Manipulation Language (DML) includes high-level, non-procedural languages such as SQL.","o":["True","False"],"a":0,"e":"SQL states what data is wanted, not how to get it."},
+{"n":89,"q":"SQL can only be used embedded in a programming language.","o":["True","False"],"a":1,"e":"SQL can be used standalone or embedded."},
+{"n":90,"q":"The storage definition language (SDL) is used to specify the external schema.","o":["True","False"],"a":1,"e":"SDL is used to specify the internal schema; View definition language (VDL) specifies user views."},
+{"n":91,"q":"The view definition language (VDL) specifies user views and their mappings to the conceptual schema.","o":["True","False"],"a":0,"e":"VDL defines the external level."},
+{"n":92,"q":"Many DBMSs have their own buffer management module to schedule disk read/write, because it considerably affects performance.","o":["True","False"],"a":0,"e":"Good buffering reduces costly disk input and output."},
+{"n":93,"q":"The DDL compiler stores descriptions of schemas (meta-data) in the DBMS catalog.","o":["True","False"],"a":0,"e":"It processes definitions into catalog entries."},
+{"n":94,"q":"The query optimizer rearranges and reorders operations, eliminates redundancies and uses efficient algorithms and indexes.","o":["True","False"],"a":0,"e":"Its goal is an efficient execution plan."},
+{"n":95,"q":"A precompiler extracts DDL commands from the application program and stores them in the catalog.","o":["True","False"],"a":1,"e":"It extracts DML commands and sends them to the DML compiler."},
+{"n":96,"q":"Canned transactions are executed repeatedly by parametric users.","o":["True","False"],"a":0,"e":"They are prebuilt, tested and run repeatedly."},
+{"n":97,"q":"Parametric users are casual users who formulate ad-hoc queries through an interactive interface.","o":["True","False"],"a":1,"e":"Parametric users do data entry by supplying parameters to predefined (canned) transactions; Casual users use the interactive query interface."},
+{"n":98,"q":"The runtime database processor executes privileged commands, executable query plans and canned transactions with runtime parameters.","o":["True","False"],"a":0,"e":"It is where database access is actually carried out."},
+{"n":99,"q":"An incremental backup always dumps the entire database.","o":["True","False"],"a":1,"e":"An incremental backup records only changes since the previous backup."},
+{"n":100,"q":"A loading utility is used to create backup copies of the database.","o":["True","False"],"a":1,"e":"A loading utility loads existing data files into the database; A backup utility creates backup copies."},
+{"n":101,"q":"Data models define how the logical structure of a database is modeled.","o":["True","False"],"a":0,"e":"A data model describes logical structure."},
+{"n":102,"q":"The ER model is based on the notion of real-world entities and the relationships among them.","o":["True","False"],"a":0,"e":"Entities and relationships are its foundation."},
+{"n":103,"q":"Relational database management systems (RDBMS) store data in multiple tables, some or all of which are related.","o":["True","False"],"a":0,"e":"Related tables are the basis of the relational approach."},
+{"n":104,"q":"Entities are specific objects or things in the mini-world that are represented in the database.","o":["True","False"],"a":0,"e":"Entities are the distinct things being recorded."},
+{"n":105,"q":"Attributes are specific objects in the mini-world represented in the database.","o":["True","False"],"a":1,"e":"That describes entities; Attributes are properties that describe an entity."},
+{"n":106,"q":"A relationship relates two or more different entities with a specific meaning.","o":["True","False"],"a":0,"e":"It captures a meaningful association between entities."},
+{"n":107,"q":"Address is an example of a simple (atomic) attribute.","o":["True","False"],"a":1,"e":"Address is composite; SSN and Sex are simple."},
+{"n":108,"q":"A composite attribute cannot be divided into smaller subparts.","o":["True","False"],"a":1,"e":"Composite attributes can be divided into smaller subparts (e.g. Address, Name); Atomic attributes cannot."},
+{"n":109,"q":"Address is an example of a composite attribute.","o":["True","False"],"a":0,"e":"It splits into parts such as street, city and zip."},
+{"n":110,"q":"Composite attributes cannot form a hierarchy.","o":["True","False"],"a":1,"e":"Composite attributes can form a hierarchy; e.g. Street_address within Address."},
+{"n":111,"q":"The value of a composite attribute is the concatenation of the values of its component simple attributes.","o":["True","False"],"a":0,"e":"The parts together form the whole value."},
+{"n":112,"q":"A multivalued attribute has exactly one value for each entity.","o":["True","False"],"a":1,"e":"A multivalued attribute can have a set of values for the same entity."},
+{"n":113,"q":"Age is a typical example of a multivalued attribute.","o":["True","False"],"a":1,"e":"Age is single-valued; College_degrees or Colors are multivalued."},
+{"n":114,"q":"College_degrees is an example of a multivalued attribute.","o":["True","False"],"a":0,"e":"A person can hold several degrees."},
+{"n":115,"q":"Age is a derived attribute that can be derived from the stored attribute Birth_date.","o":["True","False"],"a":0,"e":"Age is computed from the birth date and today's date."},
+{"n":116,"q":"Birth_date is a derived attribute that can be derived from Age.","o":["True","False"],"a":1,"e":"Age is derived from Birth_date, which is the stored attribute."},
+{"n":117,"q":"The Number_of_employees of a DEPARTMENT can be derived by counting its related employees.","o":["True","False"],"a":0,"e":"A count of related employees gives the value."},
+{"n":118,"q":"A complex attribute is one that is both derived and stored.","o":["True","False"],"a":1,"e":"A complex attribute is composite and multivalued."},
+{"n":119,"q":"The three main concepts of the ER model are entities, attributes and relationships.","o":["True","False"],"a":0,"e":"These are the building blocks of every ER diagram."},
+{"n":120,"q":"In ER diagrams, an entity type is displayed in an oval.","o":["True","False"],"a":1,"e":"Entity types are rectangles; attributes are ovals."},
+{"n":121,"q":"In ER diagrams, attributes are displayed in ovals connected to their entity type.","o":["True","False"],"a":0,"e":"This is the standard ER notation."},
+{"n":122,"q":"A key attribute is drawn with a double oval in an ER diagram.","o":["True","False"],"a":1,"e":"A key attribute is underlined; a double oval is a multivalued attribute."},
+{"n":123,"q":"Multivalued attributes are drawn as dashed ovals in ER diagrams.","o":["True","False"],"a":1,"e":"Multivalued attributes use double ovals; Derived attributes use dashed ovals."},
+{"n":124,"q":"Derived attributes are drawn as dashed ovals in ER diagrams.","o":["True","False"],"a":0,"e":"The dashed outline shows the value is computed."},
+{"n":127,"q":"A weak entity type has its own key attribute.","o":["True","False"],"a":1,"e":"A weak entity type does not have a key attribute; it uses a partial key."},
+{"n":128,"q":"A weak entity type is drawn as a double diamond.","o":["True","False"],"a":1,"e":"A weak entity is a double rectangle; a double diamond is an identifying relationship."},
+{"n":129,"q":"DEPENDENT is a weak entity type identified through the EMPLOYEE entity type.","o":["True","False"],"a":0,"e":"A dependent is identified only through an employee."},
+{"n":130,"q":"EMPLOYEE is the weak entity type in the DEPENDENTS_OF relationship.","o":["True","False"],"a":1,"e":"DEPENDENT is the weak entity; EMPLOYEE is its identifying entity type."},
+{"n":131,"q":"An identifying relationship type is drawn as a double diamond.","o":["True","False"],"a":0,"e":"The double diamond links a weak entity to its owner."},
+{"n":132,"q":"The degree of a relationship type is the number of participating entity types.","o":["True","False"],"a":0,"e":"Degree counts the participating entity types."},
+{"n":133,"q":"In general, an n-ary relationship is equivalent to n binary relationships.","o":["True","False"],"a":1,"e":"In general, an n-ary relationship is NOT equivalent to n binary relationships."},
+{"n":134,"q":"A ternary relationship has degree 2.","o":["True","False"],"a":1,"e":"A ternary relationship has degree 3; a binary relationship has degree 2."},
+{"n":135,"q":"A recursive relationship type has the same entity type participating more than once in distinct roles.","o":["True","False"],"a":0,"e":"One entity type plays two or more roles."},
+{"n":136,"q":"In the SUPERVISION relationship, EMPLOYEE participates in both the supervisor and supervisee roles.","o":["True","False"],"a":0,"e":"Employees supervise other employees."},
+{"n":137,"q":"The cardinality ratio of a relationship type specifies the maximum participation.","o":["True","False"],"a":0,"e":"It caps how many relationship instances an entity can join."},
+{"n":138,"q":"The cardinality ratio specifies the minimum participation of an entity in a relationship.","o":["True","False"],"a":1,"e":"Cardinality ratio specifies maximum participation; Participation constraints specify minimum participation."},
+{"n":139,"q":"Total participation means that every entity in the set must be related to another entity via the relationship type.","o":["True","False"],"a":0,"e":"No entity in the set may be left out."},
+{"n":142,"q":"In (min, max) notation, the default (no constraint) is min = 1 and max = 1.","o":["True","False"],"a":1,"e":"The default is min = 0 and max = n."}
+];
+const $=id=>document.getElementById(id);
+let picks=[],missedOnly=false;
+const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n};
+function update(){
+  const done=quizData.filter((_,i)=>i in picks).length;
+  const score=quizData.filter((x,i)=>picks[i]===x.a).length;
+  $('stat').textContent=`Score ${score}/${done} · Answered ${done}/${quizData.length} · Missed ${done-score}`;
+  $('prog').value=done;
+  $('all').setAttribute('aria-pressed',!missedOnly);
+  $('miss').setAttribute('aria-pressed',missedOnly);
+}
+function filter(on){
+  missedOnly=on;
+  let shown=0;
+  quizData.forEach((x,i)=>{const hide=on&&!(i in picks&&picks[i]!==x.a);$('q'+i).hidden=hide;shown+=!hide});
+  $('empty').hidden=shown>0;
+  update();scrollTo(0,0);
+}
+function render(){
+  $('quiz').textContent='';
+  el('p','No missed questions yet. Choose “Show All” and answer some.',$('quiz')).id='empty';
+  quizData.forEach((x,i)=>{
+    const s=el('section','',$('quiz'));s.id='q'+i;
+    el('h2',`Q${x.n}. ${x.q}`,s);
+    const btns=x.o.map((o,j)=>el('button',o,s));
+    const why=el('p','',s);why.setAttribute('aria-live','polite');
+    btns.forEach((b,j)=>b.onclick=()=>{
+      picks[i]=j;
+      btns.forEach(n=>n.disabled=true);
+      btns[x.a].className='ok';btns[x.a].textContent+=' ✓';
+      if(j!==x.a){b.className='no';b.textContent+=' ✗'}
+      why.textContent=(j===x.a?'Correct. ':`Incorrect, the answer is ${x.o[x.a]}. `)+x.e;
+      update();
+    });
+  });
+  filter(false);
+}
+$('all').onclick=()=>filter(false);
+$('miss').onclick=()=>filter(true);
+$('reset').onclick=()=>{if(!Object.keys(picks).length||$('reset').dataset.sure){picks=[];delete $('reset').dataset.sure;$('reset').textContent='Reset Quiz';render()}else{$('reset').dataset.sure=1;$('reset').textContent='Click again to reset';setTimeout(()=>{delete $('reset').dataset.sure;$('reset').textContent='Reset Quiz'},3000)}};
+render();
+</script></body></html>
